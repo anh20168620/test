@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BỘ QUY ĐỊNH, QUY TRÌNH, MÔ TẢ CÔNG VIỆC VÀ ĐỀ XUẤT KPI – QUỸ LƯƠNG PHÒNG VẬN HÀNH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c-primary: #EA580C;
+    --c-orange: #F97316;
+    --c-amber: #FB923C;
+    --c-deep: #9A3412;
+    --c-soft: #FFEDD5;
+    --c-cream: #FFF7ED;
+    --c-ink: #1C1917;
+    --c-muted: #57534E;
+    --c-border: #FED7AA;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
+    color: var(--c-ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(251, 146, 60, 0.16) 0%, transparent 38%),
+      radial-gradient(circle at 88% 15%, rgba(234, 88, 12, 0.12) 0%, transparent 42%),
+      linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 45%, #FFF7ED 100%);
+    line-height: 1.65;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, #F97316, #EA580C, #9A3412);
+    z-index: 100;
+    will-change: width;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(125deg, #7C2D12 0%, #C2410C 48%, #F97316 100%);
+    color: #FFFFFF;
+    padding: 46px 24px 64px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    top: -120px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.28;
+    letter-spacing: -0.3px;
+  }
+  .hero-meta {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .kpi-strip {
+    max-width: 1120px;
+    margin: -34px auto 22px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    position: relative;
+    z-index: 5;
+  }
+  .kpi-tile {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--c-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 25px rgba(154, 52, 18, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .kpi-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(154, 52, 18, 0.13);
+  }
+  .kpi-tile .k-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .kpi-tile .k-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--c-primary);
+    margin: 4px 0 2px;
+  }
+  .kpi-tile .k-sub {
+    font-size: 12.5px;
+    color: var(--c-muted);
+  }
+  .sticky-nav {
+    position: sticky;
+    top: 4px;
+    z-index: 30;
+    max-width: 1120px;
+    margin: 0 auto 22px;
+    padding: 0 20px;
+  }
+  .nav-glass {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--c-border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(154, 52, 18, 0.08);
+  }
+  .tab-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid transparent;
+    background: var(--c-cream);
+    color: var(--c-deep);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tab-btn:hover {
+    background: var(--c-soft);
+    transform: translateY(-1px);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--c-primary), var(--c-orange));
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+  }
+  .btn-print {
+    background: var(--c-deep);
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .btn-print:hover { background: #7C2D12; }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto 56px;
+    padding: 0 20px;
+  }
+  .intro-pill {
+    background: #FFFFFF;
+    border: 1px solid var(--c-border);
+    border-left: 5px solid var(--c-orange);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    color: var(--c-ink);
+    box-shadow: 0 4px 14px rgba(154, 52, 18, 0.05);
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    scroll-margin-top: 84px;
+    box-shadow: 0 10px 30px rgba(154, 52, 18, 0.06);
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  .glass-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .glass-card:hover {
+    box-shadow: 0 14px 36px rgba(154, 52, 18, 0.09);
+  }
+  .back-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-deep));
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(154, 52, 18, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+  }
+  .back-top.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .back-top:hover { transform: translateY(-3px); }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--c-soft);
+  }
+  .sec-num {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-amber));
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 18.5px;
+    font-weight: 800;
+    color: var(--c-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+  }
+  .sec-body h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+  .sub-accent {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-orange);
+    display: inline-block;
+  }
+  .fancy-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 14px;
+  }
+  .fancy-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    transition: background 0.15s ease;
+  }
+  .fancy-list li:hover {
+    background: var(--c-cream);
+  }
+  .bullet-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-orange);
+    margin-top: 9px;
+  }
+  .callout-banner {
+    background: linear-gradient(90deg, #FFEDD5 0%, #FFF7ED 100%);
+    border-left: 4px solid var(--c-primary);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+    color: var(--c-deep);
+    margin: 14px 0;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--c-border);
+    margin: 14px 0 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.2px;
+    background: #FFFFFF;
+  }
+  th {
+    background: linear-gradient(180deg, #C2410C 0%, #9A3412 100%);
+    color: #FFFFFF;
+    padding: 11px 12px;
+    text-align: center;
+    font-weight: 700;
+    border-right: 1px solid rgba(255,255,255,0.16);
+  }
+  th:last-child { border-right: none; }
+  td {
+    padding: 10px 12px;
+    border-top: 1px solid #FDE6CE;
+    border-right: 1px solid #FDE6CE;
+    vertical-align: middle;
+  }
+  td:last-child { border-right: none; }
+  tr:nth-child(even) td {
+    background: #FFFBF7;
+  }
+  tr:hover td {
+    background: #FFF3E6;
+  }
+  .col-stt, .col-center {
+    text-align: center;
+    font-weight: 700;
+  }
+  .col-merged {
+    text-align: center;
+    font-weight: 700;
+    background: #FFF7ED !important;
+    color: var(--c-deep);
+  }
+  .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .pill-weight {
+    background: #FFEDD5;
+    color: #9A3412;
+    border: 1px solid #FDBA74;
+  }
+  .pill-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+  }
+  .viz-box {
+    margin-top: 16px;
+    background: var(--c-cream);
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .viz-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-deep);
+    margin-bottom: 12px;
+  }
+  .viz-row {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .viz-row:last-child { margin-bottom: 0; }
+  .viz-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .viz-track {
+    background: #FFEDD5;
+    border-radius: 999px;
+    height: 26px;
+    overflow: hidden;
+  }
+  .viz-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #FB923C, #EA580C);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    border-radius: 999px;
+  }
+  .viz-bar.viz-mid { background: linear-gradient(90deg, #F97316, #C2410C); }
+  .viz-bar.viz-opt { background: linear-gradient(90deg, #EA580C, #9A3412); }
+  .footer {
+    text-align: center;
+    color: var(--c-muted);
+    font-size: 13px;
+    margin-top: 28px;
+  }
+  @media (max-width: 680px) {
+    .viz-row { grid-template-columns: 1fr; gap: 4px; }
+    .glass-card { padding: 18px 16px; }
+  }
+  @media print {
+    body { background: #FFFFFF; }
+    .progress-bar, .sticky-nav { display: none; }
+    .sec-panel { display: block !important; box-shadow: none; break-inside: avoid-page; }
+    .hero, th, .viz-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="prog"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">PHÒNG VẬN HÀNH TÒA NHÀ – HOMELAX</div>
+      <h1>BỘ QUY ĐỊNH, QUY TRÌNH, MÔ TẢ CÔNG VIỆC VÀ ĐỀ XUẤT KPI – QUỸ LƯƠNG PHÒNG VẬN HÀNH</h1>
+      <div class="hero-meta">Người lập: Phạm Thế Anh (Quản lý / Lead Khu vực Vận hành)  |  Gửi: Ông Đặng Anh Hào (Chủ tịch HĐQT), Ông Lê Thuận Khánh (Giám đốc Điều hành)</div>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-tile">
+      <div class="k-label">Quy mô Hiện tại (12/2026)</div>
+      <div class="k-val">30 Tòa / ~540 Phòng</div>
+      <div class="k-sub">05 NV QLTN + 01 Lead Khu vực</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="k-label">Định mức Quỹ lương Hiện tại</div>
+      <div class="k-val">45 – 52 Triệu</div>
+      <div class="k-sub">Đơn giá QL: 189.000đ/phòng/tháng</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="k-label">Mục tiêu Mở rộng 2027</div>
+      <div class="k-val">3.000 → 8.000 Phòng</div>
+      <div class="k-sub">Tối ưu còn 15% – 20% doanh thu phí QL</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="k-label">Cơ chế Lương & KPI</div>
+      <div class="k-val">Thang chuẩn 100%</div>
+      <div class="k-sub">Đạt bao nhiêu % KPI hưởng bấy nhiêu %</div>
+    </div>
+  </section>
+
+  <nav class="sticky-nav">
+    <div class="nav-glass">
+      <div class="tab-group"><a class="tab-btn active" href="#sec-1" data-target="sec-1">Phần 01</a><a class="tab-btn" href="#sec-2" data-target="sec-2">Phần 02</a><a class="tab-btn" href="#sec-3" data-target="sec-3">Phần 03</a><a class="tab-btn" href="#sec-4" data-target="sec-4">Phần 04</a><a class="tab-btn" href="#sec-5" data-target="sec-5">Phần 05</a></div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="intro-pill">Thực hiện kết luận cuộc họp ngày 15/12/2026, Phòng Vận hành tổng hợp Dự thảo lần 1 gồm 5 nội dung (chức năng nhiệm vụ, quy định làm việc, khung 15 SOP, mô tả công việc theo cấp bậc và đề xuất KPI – quỹ lương) để Ban Điều hành xem xét, góp ý trước khi hoàn thiện ban hành.</div>
+    
+        <section class="glass-card sec-panel" id="sec-1">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>PHẦN I. CHỨC NĂNG, NHIỆM VỤ &amp; RANH GIỚI PHỐI HỢP PHÒNG VẬN HÀNH</h2>
+          </div>
+          <div class="sec-body"><h3><span class="sub-accent"></span>1. Chức năng cốt lõi</h3>
+<p>Phòng Vận hành là đơn vị trực tiếp tổ chức quản lý, duy trì an toàn, kỹ thuật, vệ sinh, tài sản và chất lượng dịch vụ tại toàn bộ các tòa nhà/căn hộ ủy thác của Homelax; bảo đảm trải nghiệm lưu trú ổn định cho cư dân và bảo vệ, gia tăng giá trị tài sản cho chủ nhà.</p>
+<h3><span class="sub-accent"></span>2. Nhiệm vụ trọng tâm</h3>
+<ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Vận hành kỹ thuật &amp; Hiện trường:</strong> Xử lý các sự cố điện, nước, thiết bị gia dụng cơ bản, mạng internet; thực hiện kiểm tra tòa nhà định kỳ (2 tuần/lần &amp; hàng quý); giám sát đội thợ/nhà thầu thuê ngoài.</div></li>
+<li><span class="bullet-dot"></span><div><strong>An ninh, Khóa &amp; PCCC:</strong> Làm chủ và vận hành hệ thống khóa thông minh (vân tay, thẻ từ, mã số), khóa từ, cửa cuốn, camera CCTV; lấy/xóa vân tay cư dân; kiểm tra định kỳ bình PCCC và đảm bảo thông thoáng lối thoát hiểm.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Vệ sinh &amp; Bãi giữ xe:</strong> Giám sát công tác vệ sinh chung, thu gom rác thải đúng giờ; sắp xếp bãi xe gọn gàng, kiểm soát an toàn khu vực sạc xe điện.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Nghiệp vụ cư dân &amp; Điện nước:</strong> Thực hiện Check-in (ký Hợp đồng, Phụ lục, Bản cam kết đặc thù tòa nhà), Check-out (nghiệm thu hiện trạng, xác định phí dọn vệ sinh tối thiểu 200.000đ trở lên tùy mức độ bẩn/hư hao); chụp chốt chỉ số điện – nước từ ngày 22, hoàn thành file thông báo phí nháp trước tối ngày 24 hằng tháng và lưu trữ đúng cây thư mục Google Drive.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Quản lý hồ sơ, tài sản &amp; Ngoại giao địa bàn:</strong> Quản lý, sắp xếp và scan hồ sơ cư dân (Hợp đồng, Phụ lục, Bản cam kết), hồ sơ PCCC và kho vật tư tiêu hao tại tòa; phối hợp cung cấp dữ liệu phục vụ khai báo tạm trú và làm đầu mối phối hợp Công an khu vực (CAP), Tổ dân phố khi kiểm tra hoặc xử lý vi phạm nội quy/pháp luật.</div></li>
+</ul>
+<h3><span class="sub-accent"></span>3. Ranh giới trách nhiệm &amp; Phối hợp liên phòng ban</h3>
+<ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Vận hành ↔ CSKH:</strong> CSKH tiếp nhận phản ánh qua App Cyhome/Zalo, theo dõi tiến độ và đánh giá lại kết quả xử lý (theo 2 mức: Hài lòng / Không hài lòng); Vận hành trực tiếp xử lý sự cố hiện trường, cập nhật ảnh/kết quả lên thread Lark và phối hợp xác nhận bằng văn bản/tin nhắn với chủ nhà khi xử lý sự vụ theo hợp đồng quản lý.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Vận hành ↔ B2C / B2B / MKT:</strong> Vận hành tiếp nhận bàn giao tòa nhà mới từ B2B; giữ phòng trống sạch sẽ, hỗ trợ B2C dẫn khách xem phòng và MKT quay/chụp truyền thông.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Vận hành ↔ Kế toán:</strong> Vận hành lập File thông báo phí nháp, tag Kế toán và CSKH kiểm tra chéo (không tự ý phát hành hóa đơn chính thức); phối hợp quyết toán chi phí sửa chữa và khấu trừ cọc khi Check-out.</div></li>
+</ul></div>
+        </section>
+        
+        <section class="glass-card sec-panel" id="sec-2">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>PHẦN II. BỘ QUY ĐỊNH LÀM VIỆC &amp; CHẾ TÀI KỶ LUẬT ĐỘI QLTN</h2>
+          </div>
+          <div class="sec-body"><ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Thời gian làm việc (Nhân sự Full-time):</strong> Thời gian làm việc linh hoạt theo đặc thù thực tế vận hành tại tòa nhà. Khi phát sinh sự cố khẩn cấp (mất điện, mất nước, kẹt khóa/cửa cuốn, PCCC...) kể cả buổi tối/đêm muộn, nhân sự phụ trách phải chủ động bắt máy và xử lý kịp thời; được điều chỉnh thời gian nghỉ bù/linh hoạt hợp lý sau ca trực đêm trên cơ sở đảm bảo hiệu quả công việc.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Quy định xin nghỉ:</strong> Nhân sự xin nghỉ ca (S/C/T/SC/ST/CT) hoặc cả ngày (N) phải thông báo cho Quản lý tối thiểu trước 02 ngày để sắp xếp người thay thế. Trường hợp nghỉ đột xuất phải có lý do chính đáng (việc gấp, bất khả kháng); trước khi nghỉ bắt buộc nhắn bàn giao đầu việc tồn và xác nhận người tiếp ứng lên nhóm Lark.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Đồng phục, Tác phong &amp; Trang bị:</strong> Bắt buộc mặc áo đồng phục Homelax, quần dài gọn gàng, giày hoặc dép có quai hậu lịch sự khi đi tòa nhà, tiếp cư dân/chủ nhà; luôn mang theo túi đồ nghề và dụng cụ sửa chữa cơ bản; giao tiếp lịch thiệp, tuyệt đối không đôi co với khách hàng.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Kỷ luật Phản hồi, Báo cáo &amp; Hiện trường:</strong> Phản hồi xác nhận công việc trên Lark, App Cyhome hoặc Zalo trong tối đa 15 phút (trừ trường hợp đang lái xe/sửa chữa phải nhắn lại ngay khi dừng tay); gửi kế hoạch đầu ngày trước 10h00 và báo cáo kết quả cuối ngày trước 22h00 trên Lark; chụp ảnh hiện trường kèm xác nhận văn bản/tin nhắn với chủ nhà đối với các sự vụ thuộc trách nhiệm hợp đồng quản lý.</div></li>
+</ul>
+<div class="callout-banner">Cơ chế xử phạt vi phạm (gắn trực tiếp vào điểm KPI tháng): Nhắc nhở lần đầu trên nhóm Lark; từ lần vi phạm thứ 2 trở đi trừ thẳng vào điểm KPI tháng (riêng hành vi báo cáo sai sự thật trừ ngay không qua nhắc nhở):</div>
+<div class="table-wrap"><table><tr><th>STT</th><th>Hành vi vi phạm</th><th>Mức trừ KPI</th><th>Trừ vào tiêu chí KPI (Phần V.2)</th></tr><tr><td class="col-stt">1</td><td>Trễ phản hồi &gt; 15 phút trong giờ làm việc (không có lý do chính đáng)</td><td class="col-center"><span class="pill pill-danger">-2% / lần</span></td><td rowspan="5" class="col-merged">Mục 4 (Phần V.2):<br>Kỷ luật báo cáo &amp; trách nhiệm công việc<br>(Trọng số 25%)</td></tr><tr><td class="col-stt">2</td><td>Quên hoặc nộp trễ báo cáo Lark (trước 10h00 / trước 22h00)</td><td class="col-center"><span class="pill pill-danger">-2% / lượt</span></td></tr><tr><td class="col-stt">3</td><td>Không mặc đồng phục, thiếu túi đồ nghề cơ bản hoặc tác phong chưa chuẩn</td><td class="col-center"><span class="pill pill-danger">-2% / lần</span></td></tr><tr><td class="col-stt">4</td><td>Đùn đẩy công việc, né việc gấp hoặc tự ý tắt máy mất liên lạc</td><td class="col-center"><span class="pill pill-danger">-5% / lần</span></td></tr><tr><td class="col-stt">5</td><td>Báo cáo sai sự thật / gian dối công việc hiện trường (trừ ngay)</td><td class="col-center"><span class="pill pill-danger">-10% / lần</span></td></tr></table></div></div>
+        </section>
+        
+        <section class="glass-card sec-panel" id="sec-3">
+          <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>PHẦN III. KHUNG HỆ THỐNG QUY TRÌNH VẬN HÀNH TIÊU CHUẨN (15 SOP)</h2>
+          </div>
+          <div class="sec-body"><p>Phòng Vận hành chuẩn hóa danh mục 15 quy trình cốt lõi dưới đây. Trong đó, 02 quy trình trọng tâm (Bàn giao phòng Check-in &amp; Chốt chỉ số điện nước) đã có văn bản chi tiết; các quy trình còn lại đang được hoàn thiện đồng bộ trong lộ trình đến hết Quý 1/2027:</p>
+<div class="table-wrap"><table><tr><th>STT</th><th>Tên quy trình (SOP)</th><th>Đầu ra / Yêu cầu cốt lõi</th></tr><tr><td class="col-stt">1</td><td>Tiếp nhận tòa nhà mới (Handover)</td><td>Kiểm kê 100% tài sản, thử công năng, lập danh mục lỗi bảo hành</td></tr><tr><td class="col-stt">2</td><td>Bàn giao lại tòa nhà khi thanh lý HĐ</td><td>Đối chiếu tài sản hoàn trả chủ nhà, chốt công nợ cuối kỳ</td></tr><tr><td class="col-stt">3</td><td>Chuẩn bị phòng trống đón khách</td><td>Đảm bảo phòng sạch sẽ, đủ thiết bị sẵn sàng cho B2C/MKT</td></tr><tr><td class="col-stt">4</td><td>Bàn giao phòng cho khách thuê (Check-in)</td><td>Kiểm tra phòng, ký đủ HĐ/Phụ lục/Cam kết, cài vân tay &amp; báo cáo hoàn thành</td></tr><tr><td class="col-stt">5</td><td>Quản lý ra vào: Vân tay, thẻ từ &amp; khóa</td><td>Cấp/xóa quyền truy cập, kiểm tra ắc quy lưu điện, bảo mật mã chủ</td></tr><tr><td class="col-stt">6</td><td>Thu hồi phòng (Check-out)</td><td>Nghiệm thu hiện trạng, tính phí vệ sinh (tối thiểu 200.000đ) / phụ thu hư hao</td></tr><tr><td class="col-stt">7</td><td>Chốt chỉ số điện, nước định kỳ tháng</td><td>Chụp từ ngày 22, up Drive &amp; xong file phí nháp tối ngày 24</td></tr><tr><td class="col-stt">8</td><td>Kiểm tra định kỳ tòa nhà (2 tuần / Quý)</td><td>Rà soát thực địa theo checklist, chụp ảnh vị trí hỏng báo Lark</td></tr><tr><td class="col-stt">9</td><td>Giám sát vệ sinh chung &amp; rác thải</td><td>Giám sát tạp vụ, xử lý mùi khu rác, đảm bảo mỹ quan tòa nhà</td></tr><tr><td class="col-stt">10</td><td>Xử lý sự cố kỹ thuật thông thường</td><td>Khắc phục lỗi điện, nước, gia dụng, wifi, bình nóng lạnh/điều hòa</td></tr><tr><td class="col-stt">11</td><td>Xử lý tình huống khẩn cấp</td><td>Phản ứng nhanh khi mất điện nước, kẹt thang, cháy nổ, kẹt cửa</td></tr><tr><td class="col-stt">12</td><td>Giám sát đội thi công &amp; nhà thầu ngoài</td><td>Theo dõi tiến độ, chất lượng và an toàn khi thuê thợ ngoài</td></tr><tr><td class="col-stt">13</td><td>Kiểm tra &amp; duy trì an toàn PCCC</td><td>Kiểm tra áp suất bình, tủ báo cháy, thông thoáng lối thoát nạn</td></tr><tr><td class="col-stt">14</td><td>Làm việc với Cơ quan chức năng &amp; TDP</td><td>Phối hợp CAP/Tổ dân phố kiểm tra hành chính, xử lý vi phạm</td></tr><tr><td class="col-stt">15</td><td>Báo cáo công việc hằng ngày trên Lark</td><td>Gửi kế hoạch đầu ngày (&lt; 10h00) và kết quả cuối ngày (&lt; 22h00)</td></tr></table></div></div>
+        </section>
+        
+        <section class="glass-card sec-panel" id="sec-4">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>PHẦN IV. MÔ TẢ CÔNG VIỆC (JD) THEO CẤP BẬC &amp; YÊU CẦU TỐI THIỂU</h2>
+          </div>
+          <div class="sec-body"><p>Nhân sự Phòng Vận hành được phân thành 03 cấp bậc để phục vụ công tác tuyển dụng đầu vào và lộ trình đào tạo thực tế:</p>
+<div class="table-wrap"><table><tr><th>Cấp bậc nhân sự</th><th>Nhiệm vụ &amp; Phạm vi phụ trách</th><th>Yêu cầu tối thiểu (Tuyển dụng)</th><th>Chuẩn đào tạo &amp; Lên bậc</th></tr><tr><td>1. Thực tập sinh / Nhân viên Thử việc<br>(0 – 60 ngày)</td><td>Hỗ trợ hoặc phụ trách 1–2 tòa nhà cơ bản dưới sự kèm cặp thực tế; thay bóng đèn, ổ cắm, vòi nước đơn giản; kiểm tra vệ sinh, bãi xe; hỗ trợ Check-in/out và chụp chốt số điện nước; báo cáo Lark đúng hạn.</td><td>• Hiểu biết &amp; thao tác được điện nước dân dụng cơ bản.<br>• Có xe máy cá nhân, smartphone.<br>• Trung thực, chịu khó di chuyển, sẵn sàng xử lý sự cố gấp buổi tối.</td><td>Được Quản lý/nhân sự chính kèm cặp thực tế; đánh giá thử việc qua khả năng tự xử lý các đầu việc cơ bản (Check-in/out, chốt điện nước, kiểm tra định kỳ, PCCC) và kỷ luật báo cáo.</td></tr><tr><td>2. Nhân viên Vận hành Chính thức</td><td>Độc lập phụ trách trọn vẹn cụm tòa nhà (vai trò Chính &amp; Tiếp ứng); thực hiện đầy đủ 15 SOP (xử lý sự cố kỹ thuật, đối soát phí nháp điện nước 22–24, nghiệm thu Check-out/tranh chấp, tiếp nhận tòa mới); làm việc với CAP/chủ nhà; kèm cặp nhân viên mới.</td><td>• Đáp ứng đầy đủ yêu cầu đầu vào của Cấp 1.<br>• Thành thạo hệ thống khóa thông minh, camera CCTV, Lark và Google Drive/Sheets.<br>• Kỹ năng giải quyết phàn nàn &amp; ngoại giao địa bàn tốt.</td><td>Độc lập vận hành và xử lý sự vụ tại cụm tòa nhà được giao; tuân thủ đầy đủ quy trình (SOP) và đạt chỉ tiêu KPI hằng tháng.</td></tr><tr><td>3. Lead Khu vực<br>(Trưởng nhóm Cụm)</td><td>Quản lý điều phối cụm tòa nhà và đội ngũ nhân viên QLTN theo phân công; kiểm soát chi phí vật tư tiêu hao &amp; giám sát thợ/nhà thầu ngoài; kiểm toán (audit) chất lượng SOP &amp; SLA; trực tiếp đào tạo và xử lý khủng hoảng hiện trường.</td><td>• Kinh nghiệm vận hành thực tế vững vàng; làm chủ toàn bộ quy trình hiện trường.<br>• Có năng lực quản lý đội nhóm, kiểm soát chi phí và xử lý tình huống phát sinh phức tạp.</td><td>Hoàn thành xuất sắc nhiệm vụ ở cấp Nhân viên Chính thức; có năng lực điều phối cụm tòa nhà, kiểm soát chi phí và hướng dẫn nhân sự mới.</td></tr></table></div></div>
+        </section>
+        
+        <section class="glass-card sec-panel" id="sec-5">
+          <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>PHẦN V. ĐỀ XUẤT KPI LƯỢNG HÓA, ĐỊNH BIÊN NHÂN SỰ VÀ QUỸ LƯƠNG KHOÁN</h2>
+          </div>
+          <div class="sec-body"><h3><span class="sub-accent"></span>1. Hệ thống KPI lượng hóa cấp Phòng Vận hành</h3>
+<p>Toàn bộ chỉ tiêu cấp phòng được lượng hóa bằng số liệu thực tế hằng tháng (thu thập qua App Cyhome, Zalo, Google Drive và báo cáo Lark):</p>
+<div class="table-wrap"><table><tr><th>STT</th><th>Chỉ tiêu KPI Phòng</th><th>Công thức lượng hóa &amp; Mục tiêu</th><th>Nguồn đo lường</th><th>Trọng số</th></tr><tr><td class="col-stt">1</td><td>Tỷ lệ hài lòng của cư dân</td><td>(Số lượt &#x27;Hài lòng&#x27; / Tổng lượt phản hồi) × 100%<br>Mục tiêu: &gt;= 90%</td><td>App Cyhome, Zalo, Trực tiếp QLTN</td><td class="col-center"><span class="pill pill-weight">25%</span></td></tr><tr><td class="col-stt">2</td><td>Tỷ lệ xử lý sự cố đúng hạn (SLA)</td><td>(Số ca xong đúng hạn / Tổng ca phát sinh) × 100%<br>Mục tiêu: &gt;= 95%</td><td>App Cyhome &amp; Thread Lark</td><td class="col-center"><span class="pill pill-weight">25%</span></td></tr><tr><td class="col-stt">3</td><td>Tỷ lệ hoàn thành nghiệp vụ định kỳ chuẩn 100%</td><td>Chốt điện nước (22–24) đúng hạn, không sai số; Kiểm tra tòa 2 tuần/lần đủ lượt; lưu hồ sơ Check-in/out đầy đủ<br>Mục tiêu: 100%</td><td>Google Drive &amp; Nhóm Lark</td><td class="col-center"><span class="pill pill-weight">20%</span></td></tr><tr><td class="col-stt">4</td><td>Kiểm soát chi phí vận hành &amp; vật tư tiêu hao</td><td>Đạt 100% nếu tổng chi phí thực tế &lt;= Định mức ngân sách trên đầu phòng (vượt định mức không lý do trừ tương ứng % vượt)<br>Mục tiêu: Trong định mức</td><td>Báo cáo chi phí &amp; Kho vật tư</td><td class="col-center"><span class="pill pill-weight">15%</span></td></tr><tr><td class="col-stt">5</td><td>Tỷ lệ lấp đầy phòng toàn hệ thống</td><td>(Số phòng đang ở thực tế / Tổng phòng vận hành) × 100% (giữ phòng sạch đẹp, hỗ trợ B2C &amp; giữ chân cư dân)<br>Mục tiêu: &gt;= 85% đạt 100% KPI</td><td>App Cyhome &amp; Báo cáo B2C</td><td class="col-center"><span class="pill pill-weight">15%</span></td></tr></table></div>
+<h3><span class="sub-accent"></span>2. KPI cá nhân cán bộ Vận hành (QLTN)</h3>
+<p>Mỗi cán bộ QLTN được đánh giá hằng tháng theo 04 tiêu chí cốt lõi (tổng trọng số 100%):</p>
+<div class="table-wrap"><table><tr><th>STT</th><th>Tiêu chí đánh giá cá nhân</th><th>Trọng số</th><th>Căn cứ lượng hóa đo lường trong tháng</th></tr><tr><td class="col-stt">1</td><td>Xử lý sự cố &amp; sự hài lòng cư dân</td><td class="col-center"><span class="pill pill-weight">30%</span></td><td>70% × (Số ca xong đúng hạn / Tổng ca được giao) + 30% × (Số ca &#x27;Hài lòng&#x27; / Tổng ca có phản hồi).</td></tr><tr><td class="col-stt">2</td><td>Tuân thủ quy trình vận hành (SOP)</td><td class="col-center"><span class="pill pill-weight">30%</span></td><td>(Số đầu việc SOP hoàn thành đúng hạn &amp; đạt chuẩn / Tổng số đầu việc SOP phải thực hiện trong tháng) × 100% (gồm chốt điện nước 22–24, kiểm tra tòa 2 tuần/lần, Check-in/out, xác nhận chủ nhà).</td></tr><tr><td class="col-stt">3</td><td>Kiểm soát chi phí, tài sản &amp; vật tư tiêu hao</td><td class="col-center"><span class="pill pill-weight">15%</span></td><td>Mặc định 100% khi chi phí sửa chữa/vật tư &lt;= định mức &amp; kho/tài sản khớp 100%. Gọi thợ ngoài cho lỗi cơ bản tự sửa được hoặc thất thoát tài sản/vật tư: trừ -10% / lần.</td></tr><tr><td class="col-stt">4</td><td>Kỷ luật báo cáo &amp; trách nhiệm công việc</td><td class="col-center"><span class="pill pill-weight">25%</span></td><td>Mặc định 100%; bao gồm kỷ luật báo cáo Lark, phản hồi, phối hợp hỗ trợ đồng đội/các phòng ban và áp dụng khung trừ điểm tại Phần II (-2%, -5%, -10%).</td></tr></table></div>
+<h3><span class="sub-accent"></span>3. Định biên Nhân sự &amp; Cơ chế Quỹ lương Khoán</h3>
+<ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Hiện trạng &amp; Định biên hiện tại (Mốc nền 12/2026):</strong> Tổng nhân sự Phòng Vận hành gồm 06 người (01 Lead Khu vực đang trực tiếp quản lý là Phạm Thế Anh và 05 Nhân viên QLTN: Đoàn Lê Tùng, Trần Xuân Bách, Lý Mai Hương, Nguyễn Ngọc Tuấn, Đặng Phương Nam), trực tiếp vận hành 30 tòa nhà (quy mô chung toàn công ty khoảng 540 phòng). Do các tòa hiện phân bố rải rác xa nhau, định mức thực tế là 5 – 6 tòa (khoảng 90 – 110 phòng) / nhân viên QLTN; giữ ổn định 06 nhân sự theo nguyên tắc &#x27;1 Tòa = 1 Người Chính + 1 Người Tiếp ứng&#x27;.</div></li>
+<li><span class="bullet-dot"></span><div><strong>Định biên mở rộng năm 2027 (tinh gọn tối ưu chi phí):</strong> Khi quy mô tăng lên, mật độ tòa nhà gom cụm dày hơn, kết hợp phần mềm Cyhome và cơ chế khoán tạp vụ/gọi thợ ngoài cho ca kỹ thuật nặng giúp nâng định mức lên 12 – 15 tòa (250 – 320 phòng) / nhân viên QLTN và giữ tầng Lead Khu vực mỏng (mỗi Lead điều phối cụm 6 – 8 nhân viên):</div></li>
+</ul>
+<div class="table-wrap"><table><tr><th>Mốc quy mô</th><th>Định mức / NV QLTN</th><th>Số NV QLTN</th><th>Số Lead Khu vực</th><th>Tổng nhân sự phòng</th></tr><tr><td>Hiện tại (~540 phòng / 30 tòa)</td><td>5 – 6 tòa (90 – 110 phòng)</td><td class="col-center">5</td><td class="col-center">1</td><td class="col-center">6 người</td></tr><tr><td>30/6/2027 (3.000 phòng)</td><td>12 – 15 tòa (250 – 300 phòng)</td><td class="col-center">10 – 12</td><td class="col-center">2</td><td class="col-center">13 – 15 người (có 1 TP)</td></tr><tr><td>31/12/2027 (8.000 phòng)</td><td>12 – 15 tòa (280 – 320 phòng)</td><td class="col-center">25 – 28</td><td class="col-center">4 – 5</td><td class="col-center">30 – 34 người (có 1 TP)</td></tr></table></div>
+<ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Quỹ lương khoán cố định hiện tại (12/2026):</strong> 45 – 52 triệu VNĐ / tháng (tính trên 05 Nhân viên QLTN mức 7 – 8 triệu/người + 01 Lead Khu vực mức 10 – 12 triệu/người; bảo đảm mức thu nhập tối thiểu ngang bằng hiện tại, không cắt giảm nhân sự).</div></li>
+<li><span class="bullet-dot"></span><div><strong>Dự toán quỹ lương khoán theo lộ trình mở rộng (Trưởng phòng:</strong> 14 – 16 triệu; Lead Khu vực: 10 – 12 triệu; NV QLTN: 7 – 8 triệu; đơn giá phí QL: 189.000đ/phòng/tháng):</div></li>
+</ul>
+<div class="table-wrap"><table><tr><th>Mốc quy mô</th><th>Cơ cấu nhân sự</th><th>Doanh thu phí QL</th><th>Quỹ lương dự kiến</th><th>Tỷ lệ / DT phí QL</th></tr><tr><td>Hiện tại (~540 phòng)</td><td class="col-center">5 NV + 1 Lead (6 người)</td><td class="col-center">~102 triệu</td><td class="col-center">45 – 52 triệu</td><td class="col-center">~44% – 51%</td></tr><tr><td>30/6/2027 (3.000 phòng)</td><td>10–12 NV + 2 Lead + 1 TP</td><td class="col-center">~567 triệu</td><td class="col-center">104 – 136 triệu</td><td class="col-center">~18% – 24%</td></tr><tr><td>31/12/2027 (8.000 phòng)</td><td>25–28 NV + 4–5 Lead + 1 TP</td><td class="col-center">~1,51 tỷ</td><td class="col-center">229 – 300 triệu</td><td class="col-center">~15% – 20%</td></tr></table></div>
+        <div class="viz-box">
+          <div class="viz-title">Biểu đồ Tối ưu Tỷ trọng Quỹ lương / Doanh thu Phí Quản lý</div>
+          <div class="viz-row">
+            <span class="viz-label">Hiện tại (~540 phòng)</span>
+            <div class="viz-track"><div class="viz-bar" style="width: 48%">~44% – 51%</div></div>
+          </div>
+          <div class="viz-row">
+            <span class="viz-label">30/6/2027 (3.000 phòng)</span>
+            <div class="viz-track"><div class="viz-bar viz-mid" style="width: 21%">~18% – 24%</div></div>
+          </div>
+          <div class="viz-row">
+            <span class="viz-label">31/12/2027 (8.000 phòng)</span>
+            <div class="viz-track"><div class="viz-bar viz-opt" style="width: 17.5%">~15% – 20%</div></div>
+          </div>
+        </div>
+        
+<ul class="fancy-list">
+<li><span class="bullet-dot"></span><div><strong>Nguyên tắc Tính lương theo KPI:</strong> Thu nhập/quỹ lương tính tỷ lệ thuận trực tiếp theo % KPI đạt được trên thang tối đa 100% (đạt 100% KPI nhận đủ 100% lương; đạt tỷ lệ bao nhiêu nhận tỷ lệ tương ứng bấy nhiêu % lương, ví dụ đạt 95% KPI nhận 95% lương). Phần quỹ tiết kiệm được (nếu có) do Quản lý phòng / Trưởng phòng đề xuất phân bổ hoặc thưởng đột xuất cho nhân sự xuất sắc.</div></li>
+</ul></div>
+        </section>
+        
+    <div class="footer">Homelax Property Management • Phòng Vận hành Tòa nhà (QLTN)</div>
+  </main>
+
+  <button class="back-top" id="backTop" title="Lên đầu trang" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script>
+    const navBtns = document.querySelectorAll('.tab-btn');
+    const secPanels = document.querySelectorAll('.sec-panel');
+    const progBar = document.getElementById('prog');
+    const backTop = document.getElementById('backTop');
+
+    // Smooth scroll with offset + instant active state
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        navBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Smooth scroll reveal & ScrollSpy
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.06 });
+    secPanels.forEach(sec => revealObs.observe(sec));
+
+    const spyObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+        }
+      });
+    }, { rootMargin: '-25% 0px -60% 0px' });
+    secPanels.forEach(sec => spyObs.observe(sec));
+
+    // Smooth rAF progress bar & back-to-top toggle
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const h = document.documentElement;
+          const maxScroll = h.scrollHeight - h.clientHeight;
+          const pct = maxScroll > 0 ? (h.scrollTop / maxScroll) * 100 : 0;
+          progBar.style.width = pct + '%';
+          backTop.classList.toggle('show', h.scrollTop > 320);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
